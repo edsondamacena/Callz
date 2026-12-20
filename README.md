@@ -1,9 +1,9 @@
 # Callz
 
-*(antes OpenCall; os nomes técnicos continuam `opencall`)*
+*(antes OpenCall. Os nomes técnicos internos, como o pacote `opencall` e a pasta de dados, continuam iguais para as atualizações seguirem.)*
 
 Voz e transmissão de tela para um grupo de amigos, no estilo Discord, auto-hospedado.
-Sem chat de texto. No navegador em **https://automationz.ddns.net/opencall_web**, página em https://automationz.ddns.net/opencall, app para Windows, Linux e Android.
+Sem chat de texto. No navegador em **https://automationz.ddns.net/callz_web**, página e downloads em https://automationz.ddns.net/callz, app para Windows, Linux e Android.
 
 ## Documentação
 
