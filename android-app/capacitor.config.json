@@ -1,0 +1,16 @@
+{
+  "appId": "net.ddns.opencall",
+  "appName": "OpenCall",
+  "webDir": "www",
+  "server": {
+    "url": "https://opencall.ddns.net",
+    "androidScheme": "https",
+    "allowNavigation": ["opencall.ddns.net"],
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#1e1f22",
+    "allowMixedContent": false,
+    "appendUserAgent": "OpenCallAndroid/1.4"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "name": "opencall",
+  "productName": "OpenCall",
+  "version": "1.1.21",
+  "desktopName": "opencall.desktop",
+  "description": "OpenCall - voz e transmissão de tela",
+  "author": {
+    "name": "OpenCall",
+    "email": "dev@opencall.local"
+  },
+  "homepage": "https://opencall.ddns.net",
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux rpm AppImage",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "net.ddns.opencall",
+    "productName": "OpenCall",
+    "artifactName": "OpenCall-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "build/tray.png",
+      "build/tray-talk.png",
+      "build/tray/**/*"
+    ],
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OpenCall",
+      "artifactName": "OpenCall-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "rpm",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "AudioVideo",
+      "synopsis": "Voz e transmissão de tela",
+      "executableName": "opencall",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "opencall",
+          "Actions": "Quit;"
+        },
+        "desktopActions": {
+          "Quit": {
+            "Name": "Fechar aplicativo",
+            "Exec": "opencall --quit"
+          }
+        }
+      }
+    },
+    "rpm": {
+      "depends": [
+        "libXScrnSaver",
+        "libnotify",
+        "nss",
+        "pipewire",
+        "libXtst",
+        "libXt",
+        "pipewire-utils",
+        "pulseaudio-utils"
+      ],
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none"
+      ]
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://opencall.ddns.net/downloads/"
+      }
+    ],
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2",
+    "koffi": "^2.16.4",
+    "uiohook-napi": "^1.5.5"
+  }
+}

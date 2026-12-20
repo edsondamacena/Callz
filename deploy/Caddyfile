@@ -1,0 +1,15 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Sinalização WebRTC do LiveKit (WebSocket)
+	@rtc path /rtc /rtc/*
+	reverse_proxy @rtc 127.0.0.1:7880
+
+	# API de login + painel admin
+	reverse_proxy 127.0.0.1:8080
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

@@ -1,0 +1,18 @@
+diff --git a/libDF/src/wasm.rs b/libDF/src/wasm.rs
+index 2e02095..caeb860 100644
+--- a/libDF/src/wasm.rs
++++ b/libDF/src/wasm.rs
+@@ -12,7 +12,12 @@ pub struct DFState(crate::tract::DfTract);
+ impl DFState {
+     fn new(model_bytes: &[u8], channels: usize, atten_lim: f32) -> Self {
+         let r_params = RuntimeParams::default_with_ch(channels).with_atten_lim(atten_lim);
+-        let df_params = DfParams::from_bytes(model_bytes).expect("Could not load model from path");
++        // Empty bytes: the model built into this module (feature "default-model").
++        let df_params = if model_bytes.is_empty() {
++            DfParams::default()
++        } else {
++            DfParams::from_bytes(model_bytes).expect("Could not load model from path")
++        };
+         let m =
+             DfTract::new(df_params, &r_params).expect("Could not initialize DeepFilter runtime.");
+         DFState(m)

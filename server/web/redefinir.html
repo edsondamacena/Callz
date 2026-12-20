@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="img/fav-32.png" sizes="32x32">
+<title>Redefinir senha · Callz</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="auth">
+  <div class="auth-bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <img class="big-logo" src="img/logo-512.png?v=5" alt="">
+  </div>
+  <form id="reset-form" class="card login">
+    <img class="login-logo" src="img/logo-192.png?v=5" alt="" width="84" height="84">
+    <h1>Nova senha</h1>
+    <p class="muted">Escolha a senha que você vai usar para entrar no Callz.</p>
+    <label class="field"><input name="new" type="password" placeholder="Nova senha" aria-label="Nova senha" autocomplete="new-password" minlength="8" maxlength="72" required autofocus></label>
+    <label class="field"><input name="confirm" type="password" placeholder="Confirme a nova senha" aria-label="Confirme a nova senha" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <p class="error" id="reset-error"></p>
+    <button class="primary big" type="submit">Salvar nova senha</button>
+    <p class="alt"><a href="./">Voltar para o login</a></p>
+  </form>
+  <div id="reset-done" class="card login" hidden>
+    <img class="login-logo" src="img/logo-192.png?v=5" alt="" width="84" height="84">
+    <h1>Senha trocada!</h1>
+    <p class="muted" id="reset-who">Agora é só entrar com a senha nova.</p>
+    <a class="btn primary big" href="./" style="text-align:center;text-decoration:none">Entrar no Callz</a>
+  </div>
+</main>
+<script src="redefinir.js" defer></script>
+</body>
+</html>

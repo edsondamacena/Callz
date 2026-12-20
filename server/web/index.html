@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e13">
+<meta name="oc-version" content="__OC_VERSION__">
+<link rel="icon" href="img/fav-32.png" sizes="32x32">
+<link rel="icon" href="img/fav-96.png" sizes="96x96">
+<link rel="apple-touch-icon" href="img/app-192.png?v=5">
+<!-- iPhone: opened from the Home Screen icon, full screen with no Safari bars -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Callz">
+<link rel="manifest" href="manifest.webmanifest?v=5">
+<title>Callz</title>
+<link rel="stylesheet" href="app.css">
+<script src="theme.js"></script>
+<script src="vendor/livekit-client.umd.js" defer></script>
+<script src="audio.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<main id="login-view" class="auth" hidden>
+  <div class="auth-bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <img class="big-logo" src="img/logo-512.png?v=5" alt="">
+  </div>
+  <form id="login-form" class="card login">
+    <img class="login-logo" src="img/logo-192.png?v=5" alt="" width="84" height="84">
+    <h1><span class="wordmark">Callz</span></h1>
+    <label class="field"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg><input name="username" placeholder="Usuário" aria-label="Usuário" autocomplete="username" autocapitalize="none" required autofocus></label>
+    <label class="field"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zm2 0V7a4 4 0 0 1 8 0v4"/></svg><input name="password" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" required><button type="button" class="pw-eye" id="pw-eye" title="Mostrar senha" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></button></label>
+    <p class="error" id="login-error"></p>
+    <button class="primary big" type="submit">Entrar</button>
+    <p class="alt"><a href="#" id="go-forgot">Esqueceu a senha?</a></p>
+    <p class="alt"><a href="#" id="go-request">Solicitar acesso</a></p>
+  </form>
+  <form id="req-form" class="card login" hidden>
+    <img class="login-logo" src="img/logo-192.png?v=5" alt="" width="84" height="84">
+    <h1>Solicitar acesso</h1>
+    <p class="muted">Escolha seu usuário e senha. Você poderá entrar assim que um administrador aprovar.</p>
+    <label>Seu nome <input name="display_name" maxlength="32" placeholder="Como vai aparecer nas salas" required></label>
+    <label>Usuário <input name="username" autocomplete="username" autocapitalize="none" required pattern="[a-zA-Z0-9_.\-]{3,32}" title="3 a 32 caracteres: letras, números, _ . -"></label>
+    <label>Senha <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <label>Confirme a senha <input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <p class="error" id="req-error"></p>
+    <button class="primary big" type="submit">Enviar pedido</button>
+    <p class="alt"><a href="#" class="go-login">Voltar para o login</a></p>
+  </form>
+  <div id="req-done" class="card login" hidden>
+    <img class="login-logo" src="img/logo-192.png?v=5" alt="" width="84" height="84">
+    <h1>Pedido enviado</h1>
+    <p class="muted">Assim que um administrador aprovar, entre com o usuário e a senha que você escolheu.</p>
+    <button class="primary big go-login" type="button">Voltar para o login</button>
+  </div>
+  <form id="pw-form" class="card login" hidden>
+    <img class="login-logo" src="img/logo-192.png?v=5" alt="" width="84" height="84">
+    <h1>Defina sua senha</h1>
+    <p class="muted">Este é seu primeiro acesso (ou sua senha foi redefinida). Escolha uma senha só sua.</p>
+    <label>Nova senha <input name="new" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <label>Confirme a nova senha <input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <p class="error" id="pw-error"></p>
+    <button class="primary big" type="submit">Salvar e entrar</button>
+  </form>
+  <p class="auth-dl"><span class="auth-dl-why">Para a melhor experiência, baixe o aplicativo.</span><a href="baixar.html" class="get-app dl-pill" title="Baixar o app para Windows, Linux e Android"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Downloads</a></p>
+</main>
+
+<div id="app-view" class="layout" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="userbar">
+      <span class="avatar" id="me-avatar"></span>
+      <div class="me-text">
+        <b id="me-name"></b>
+        <small id="me-status">Desconectado</small>
+      </div>
+      <button id="btn-mic" class="icon-btn" title="Microfone" aria-label="Microfone"></button>
+      <button id="btn-deaf" class="icon-btn" title="Fone (silenciar tudo)" aria-label="Fone"></button>
+      <button id="btn-menu" class="icon-btn" title="Configurações" aria-label="Configurações"></button>
+    </div>
+  </aside>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <section class="main">
+    <header class="topbar">
+      <button id="btn-sidebar" class="icon-btn mobile-only" aria-label="Salas" hidden></button>
+      <button id="btn-rooms" class="icon-btn desktop-only" title="Esconder as salas" aria-label="Esconder as salas" hidden></button>
+      <button id="btn-all-rooms" class="back-btn" hidden></button>
+      <span id="call-icon" class="call-icon" hidden></span>
+      <h2 id="call-title"></h2>
+      <span id="call-conn" class="pill" hidden></span>
+      <span id="call-count" class="pill subtle" hidden></span>
+      <span class="spacer"></span>
+      <div class="top-brand" aria-hidden="true"><img src="img/logo-64.png?v=5" alt="" width="34" height="34"><span class="wordmark">Callz</span></div>
+      <a href="baixar.html" target="_blank" rel="noopener" class="get-app top-dl" title="Baixar o app (Windows, Linux e Android)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Downloads</span></a>
+      <button id="btn-members" class="icon-btn" title="Membros" aria-label="Membros"></button>
+    </header>
+
+    <div id="update-bar" class="update-bar" hidden>
+      <span>Nova versão do Callz disponível. Ela entra sozinha quando você sair da sala.</span>
+      <button id="btn-update-now" class="primary small">Atualizar agora</button>
+    </div>
+
+    <div id="lobby" class="lobby">
+      <div class="lobby-head">
+        <button id="btn-new-room" class="primary" title="Criar sala"></button>
+      </div>
+      <ul id="rooms" class="rooms"></ul>
+    </div>
+
+    <div id="call" class="call" hidden>
+      <div id="watch-offer" class="banner" hidden>
+        <span class="live">AO VIVO</span>
+        <span id="watch-text"></span>
+        <button id="btn-watch" class="primary small">Assistir</button>
+      </div>
+
+      <div id="stage" class="stage" hidden>
+        <div class="stage-away" id="stage-away" hidden>
+          <span>A live está aberta numa janela separada.</span>
+          <button id="btn-popup-back" class="small">Trazer de volta</button>
+        </div>
+        <div class="stage-frame" id="stage-frame">
+          <div id="stage-video" class="stage-video"></div>
+          <div class="pip-note" id="pip-note">
+            <span>A live está numa janela flutuante.</span>
+            <button id="btn-pip-back" class="small">Trazer de volta</button>
+          </div>
+          <div class="ov ov-top">
+            <span class="live">AO VIVO</span>
+            <span id="stage-label" class="stage-label"></span>
+            <span id="stage-nosound" class="nosound" title="Quem está transmitindo não enviou o som do computador" hidden>sem som</span>
+            <span id="stage-watchers" class="watchers" tabindex="0" hidden><span id="watchers-count"></span><span id="watchers-list" class="watchers-list"></span></span>
+          </div>
+          <div class="ov ov-bottom">
+            <span class="vol"><button id="stage-mute" class="icon-btn" aria-label="Silenciar transmissão"></button><input type="range" id="stage-vol" min="0" max="100" value="70" aria-label="Volume da transmissão"></span>
+            <span class="spacer"></span>
+            <button id="btn-fill" class="icon-btn" title="Esticar para a tela toda (sem cortar nada)" aria-label="Esticar"></button>
+            <button id="btn-max" class="icon-btn" title="Maximizar a janela nesta tela" aria-label="Maximizar"></button>
+            <button id="btn-popkind" class="ghost small" title="Trocar por uma janela normal, que você aumenta à vontade, maximiza ou põe em tela cheia">Janela livre</button>
+            <button id="btn-pip" class="icon-btn" title="Janela flutuante" aria-label="Janela flutuante"></button>
+            <button id="btn-focus" class="icon-btn" title="Modo foco: esconder participantes e controles" aria-label="Modo foco"></button>
+            <button id="btn-full" class="icon-btn" title="Tela cheia" aria-label="Tela cheia"></button>
+            <button id="btn-unwatch" class="icon-btn" title="Parar de assistir" aria-label="Parar de assistir"></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tiles" class="tiles"></div>
+
+    </div>
+
+    <footer class="controls" id="controls" hidden>
+      <div class="dock">
+        <button id="c-mic" class="ctl icon-only"></button>
+        <button id="c-deaf" class="ctl icon-only"></button>
+        <button id="c-settings" class="ctl"></button>
+        <button id="c-screen" class="ctl"></button>
+        <span class="dock-sep"></span>
+        <button id="c-unwatch" class="ctl" hidden></button>
+        <button id="c-leave" class="ctl leave"></button>
+      </div>
+    </footer>
+  </section>
+
+  <aside class="members" id="members">
+    <div id="members-list"></div>
+  </aside>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <h3 id="dlg-title"></h3>
+    <div id="dlg-body" class="muted"></div>
+    <input id="dlg-input" hidden>
+    <input id="dlg-input2" hidden>
+    <p class="error" id="dlg-error"></p>
+    <div class="actions">
+      <button value="cancel" class="ghost" id="dlg-cancel">Cancelar</button>
+      <button value="ok" class="primary" id="dlg-ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-screen">
+  <form method="dialog">
+    <h3>Transmitir tela</h3>
+    <p class="muted">Na próxima janela você escolhe qual monitor ou janela mostrar.</p>
+    <fieldset class="options">
+      <label><input type="radio" name="q" value="720p30" checked> <b>Normal</b> <span class="muted">720p · 30 fps · leve e fluido</span></label>
+      <label><input type="radio" name="q" value="1080p60"> <b>Máxima qualidade</b> <span class="muted">1080p · 60 fps · jogos e vídeos</span></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" name="audio" checked> Transmitir o som do computador</label>
+    <p class="hint muted" id="screen-hint"></p>
+    <div class="actions">
+      <button value="cancel" class="ghost">Cancelar</button>
+      <button value="ok" class="primary">Escolher tela</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-settings" class="settings">
+  <div class="set-wrap">
+    <nav class="set-nav">
+      <div class="set-title">Configurações</div>
+      <button type="button" data-tab="audio"><span class="ico" data-icon="mic"></span>Voz</button>
+      <button type="button" data-tab="sound"><span class="ico" data-icon="head"></span>Som</button>
+      <button type="button" data-tab="theme"><span class="ico" data-icon="palette"></span>Tema</button>
+      <button type="button" data-tab="account"><span class="ico" data-icon="user"></span>Conta</button>
+      <button type="button" data-tab="app"><span class="ico" data-icon="gear"></span>Ajustes do aplicativo</button>
+      <button type="button" data-tab="updates"><span class="ico" data-icon="refresh"></span>Atualizações<span class="nav-dot" id="upd-dot" hidden></span></button>
+      <span class="spacer"></span>
+      <button type="button" id="set-logout" class="red"><span class="ico" data-icon="logout"></span>Sair da conta</button>
+    </nav>
+    <div class="set-body">
+      <button type="button" id="set-close" class="icon-btn set-close" title="Fechar (Esc)" aria-label="Fechar"></button>
+
+      <section data-panel="audio">
+        <h3>Voz</h3>
+        <div class="mic-cta">
+          <div><b>Configurar microfone</b><small>Teste guiado: você se ouve e o Callz acerta o volume, o ruído e o gate pra você.</small></div>
+          <button type="button" class="primary" id="a-wizard">Configurar microfone</button>
+        </div>
+        <form id="audio-form">
+          <label>Microfone <select name="inputId" id="a-input"></select></label>
+
+          <label>Volume do microfone <span class="val" id="a-gain-val"></span>
+            <input type="range" name="inputGain" min="0" max="200" step="5">
+          </label>
+
+          <div class="meter-wrap">
+            <span class="muted small">Nível do microfone</span>
+            <div class="meter" id="a-meter"><div class="meter-fill" id="a-meter-fill"></div><div class="meter-mark" id="a-meter-mark"></div></div>
+          </div>
+
+          <fieldset class="options">
+            <legend>Modo de entrada</legend>
+            <label><input type="radio" name="inputMode" value="voice"> <b>Detecção de voz</b> <span class="muted">o microfone fica aberto e transmite quando você fala</span></label>
+            <label><input type="radio" name="inputMode" value="ptt"> <b>Apertar para falar</b> <span class="muted">só transmite enquanto você segura a tecla</span></label>
+            <div class="ptt-row" id="ptt-row" hidden>
+              <span>Tecla para falar</span>
+              <button type="button" class="btn ptt-key" id="ptt-key"></button>
+              <label class="ptt-release">Continuar transmitindo depois de soltar <span class="val" id="ptt-release-val"></span>
+                <input type="range" id="ptt-release" min="0" max="1000" step="50">
+              </label>
+              <span class="muted small" id="ptt-hint">Evita cortar o fim da frase. Funciona com o Callz em foco; também aceita os botões laterais do mouse.</span>
+            </div>
+          </fieldset>
+
+          <fieldset class="options">
+            <legend>Supressão de ruído</legend>
+            <label><input type="radio" name="suppression" value="browser"> <b>Padrão do navegador</b> <span class="muted">mais leve e com menos atraso · recomendado</span></label>
+            <label><input type="radio" name="suppression" value="rnnoise"> <b>IA leve (RNNoise)</b> <span class="muted">tira teclado e ventilador, usa pouca CPU</span></label>
+            <label id="a-dfn-opt"><input type="radio" name="suppression" value="dfn"> <b>IA forte (DeepFilterNet)</b> <span class="muted">a melhor contra TV, rua e conversa de fundo · usa mais CPU</span></label>
+            <div class="ns-level" id="a-ns-row">
+              <label class="check"><input type="checkbox" name="nsAuto"> Intensidade automática <span class="muted">acompanha o barulho do lugar</span></label>
+              <label id="a-nslevel-row">Intensidade <span class="val" id="a-nslevel-val"></span>
+                <input type="range" name="nsLevel" min="0" max="100" step="5">
+              </label>
+            </div>
+            <label><input type="radio" name="suppression" value="off"> <b>Desligada</b> <span class="muted">para microfones de estúdio</span></label>
+          </fieldset>
+
+          <label class="check"><input type="checkbox" name="gate"> Noise gate: só transmitir quando eu falar</label>
+          <label class="check" id="a-gateauto-row"><input type="checkbox" name="gateAuto"> Sensibilidade automática <span class="muted">acompanha o barulho do lugar, como no Discord</span></label>
+          <label id="a-gate-row">Sensibilidade do gate <span class="val" id="a-gate-val"></span>
+            <input type="range" name="gateDb" min="-80" max="-20" step="1">
+          </label>
+          <label id="a-hold-row">Manter aberto depois que você para de falar <span class="val" id="a-hold-val"></span>
+            <input type="range" name="gateHold" min="100" max="1200" step="50">
+          </label>
+
+          <fieldset class="options">
+            <legend>Qualidade da voz</legend>
+            <label><input type="radio" name="quality" value="economia"> <b>Economia</b> <span class="muted">gasta menos internet · bom no 4G</span></label>
+            <label><input type="radio" name="quality" value="normal"> <b>Normal</b> <span class="muted">voz clara · recomendado</span></label>
+            <label><input type="radio" name="quality" value="alta"> <b>Alta</b> <span class="muted">mais fiel, para microfone bom, música ou cantar</span></label>
+          </fieldset>
+
+          <div class="grid2">
+            <label class="check"><input type="checkbox" name="echo"> Cancelamento de eco</label>
+            <label class="check"><input type="checkbox" name="agc"> Ganho automático</label>
+          </div>
+
+          <div class="actions spread">
+            <button type="button" id="a-test" class="ghost">Ouvir meu microfone</button>
+            <button type="button" id="a-reset" class="ghost">Restaurar padrão</button>
+          </div>
+        </form>
+      </section>
+
+      <section data-panel="sound" hidden id="sound-panel">
+        <h3>Som</h3>
+        <div class="sound-form">
+          <label>Saída de som <small class="muted">fone ou caixa onde você ouve a chamada</small><select name="outputId" id="a-output" form="audio-form"></select></label>
+          <label>Volume geral (o que você ouve) <span class="val" id="a-out-val"></span>
+            <input type="range" name="outputVol" min="0" max="100" step="5" form="audio-form">
+          </label>
+          <div class="actions"><button type="button" id="a-out-test" class="ghost">Tocar um som de teste</button></div>
+        </div>
+        <div class="set-group">
+          <label class="set-row toggle"><div><b>Sons de entrar e sair</b><small>Toca um aviso curto quando alguém entra ou sai da sala.</small></div><input type="checkbox" id="pref-sounds"></label>
+          <label class="set-row toggle"><div><b>Som da live</b><small>Toca um aviso quando uma live começa ou termina na sua sala.</small></div><input type="checkbox" id="pref-sfx-live"></label>
+          <div class="set-row"><div><b>Volume dos sons do app</b><small>Entrar e sair e live.</small></div><input type="range" id="pref-sfxvol" class="set-vol" min="0" max="200" step="10" aria-label="Volume dos sons do app"><span class="set-vol-n" id="pref-sfxvol-n"></span></div>
+          <div class="set-row"><div><b>Volume da voz do aviso</b></div><input type="range" id="pref-cuevol" class="set-vol" min="0" max="200" step="10" aria-label="Volume da voz do aviso"><span class="set-vol-n" id="pref-cuevol-n"></span></div>
+          <label class="set-row toggle"><div><b>Aviso por voz ao mutar</b><small>Uma voz diz "Microphone muted", "Som ligado" etc. ao ligar ou desligar o microfone e o som.</small></div><input type="checkbox" id="pref-voicecues"></label>
+          <div class="set-row"><div><b>Voz do aviso</b><small>Escolha e ouça. As vozes gravadas soam iguais em qualquer computador ou celular.</small></div><select id="pref-voicelang" aria-label="Voz do aviso">
+            <optgroup label="English"><option value="en-mulher">Mulher (LJ)</option><option value="en-mulher2">Mulher 2 (Kristin)</option><option value="en-homem">Homem (John)</option><option value="en-homem2">Homem 2 (Bryce)</option><option value="sis-en">Voz do sistema</option></optgroup>
+            <optgroup label="Português"><option value="pt-cadu">Homem (Cadu)</option><option value="pt-faber">Homem 2 (Faber)</option><option value="pt-jeff">Homem 3 (Jeff)</option><option value="sis-pt">Voz do sistema (Windows: Maria)</option></optgroup>
+          </select><button type="button" class="ghost sfx-play" id="voice-play" title="Ouvir" aria-label="Ouvir a voz"></button></div>
+          <div class="set-row"><div><b>Velocidade da voz</b></div><select id="pref-voicerate" aria-label="Velocidade da voz">
+            <option value="1">Normal</option><option value="1.15">Um pouco mais rápida</option><option value="1.3">Rápida</option><option value="1.5">Bem rápida</option>
+          </select></div>
+        </div>
+        <div class="sfx-list">
+        <h4 class="sfx-title">Sons do app</h4>
+        <div class="sfx-row"><b>Quando alguém entra</b><span class="sfx-pick" id="sfx-join"></span></div>
+        <div class="sfx-row"><b>Quando alguém sai</b><span class="sfx-pick" id="sfx-leave"></span></div>
+        </div>
+        <div class="actions tab-reset"><button type="button" id="sound-reset" class="ghost">Restaurar padrão</button></div>
+      </section>
+      <section data-panel="theme" hidden>
+        <h3>Tema</h3>
+        <p class="muted">Escolha o fundo e a cor. Fica salvo neste aparelho e vale também para o login e a página de baixar.</p>
+        <div id="theme-slot"></div>
+        <div class="actions tab-reset"><button type="button" id="theme-reset" class="ghost">Restaurar padrão</button></div>
+      </section>
+      <section data-panel="account" hidden>
+        <h3>Conta</h3>
+        <div class="acct">
+          <span class="avatar xl" id="acct-avatar"></span>
+          <div><b id="acct-name"></b><br><span class="muted" id="acct-user"></span></div>
+        </div>
+        <form id="acct-form" class="acct-form" autocomplete="off">
+          <label>Seu nome <small class="muted">como aparece nas salas</small><input name="display_name" maxlength="32" required></label>
+          <label>Usuário (login) <small class="muted" id="acct-login-hint">o que você digita para entrar</small><input name="username" autocapitalize="none" pattern="[a-zA-Z0-9_.\-]{3,32}" title="3 a 32 caracteres: letras, números, _ . -" required></label>
+          <label>E-mail <small class="muted">opcional</small><input name="email" type="email" maxlength="254" placeholder="voce@exemplo.com"></label>
+          <label id="acct-cur-row" hidden>Senha atual <small class="muted">para trocar o login ou o e-mail</small><input name="current" type="password" autocomplete="current-password"></label>
+          <p class="error" id="acct-error"></p>
+          <div class="actions"><button type="submit" class="primary" id="acct-save" disabled>Salvar alterações</button></div>
+        </form>
+        <div class="set-group">
+          <div class="set-row"><div><b>Senha</b><small>Troque a senha que você usa para entrar.</small></div><button type="button" id="acct-pass" class="ghost">Trocar senha</button></div>
+        </div>
+      </section>
+      <section data-panel="app" hidden>
+        <h3>Ajustes do aplicativo</h3>
+        <div class="set-group">
+          <label class="set-row toggle" id="row-autopip"><div><b>Live em janela flutuante ao minimizar</b><small>Ao minimizar o app, a live continua numa janelinha por cima das outras.</small></div><input type="checkbox" id="pref-autopip"></label>
+          <label class="set-row toggle" id="row-popfree"><div><b>Pop-up como janela livre</b><small>A live abre numa janela normal: aumente quanto quiser, maximize em outra tela ou aperte F para tela cheia. Ela não fica por cima das outras.</small></div><input type="checkbox" id="pref-popfree"></label>
+          <div class="set-row" id="row-getapp"><div><b>Aplicativo</b><small>Windows, Linux e Android.</small></div><a class="btn ghost" href="baixar.html" target="_blank" rel="noopener">Baixar o app</a></div>
+          <label class="set-row toggle" id="row-autostart" hidden><div><b>Iniciar com o sistema</b><small>Abre o Callz sozinho, na bandeja, quando você liga o computador.</small></div><input type="checkbox" id="pref-autostart"></label>
+        </div>
+        <div class="actions tab-reset"><button type="button" id="app-reset" class="ghost">Restaurar padrão</button></div>
+      </section>
+
+      <section data-panel="updates" hidden>
+        <h3>Atualizações</h3>
+        <div class="upd-simple">
+          <div class="upd-name" id="upd-name">Callz</div>
+          <div class="upd-ver" id="upd-ver"></div>
+          <div class="upd-status" id="upd-status"></div>
+          <div class="progress" id="upd-progress" hidden><div></div></div>
+          <button type="button" id="upd-check" class="primary">Verificar atualizações</button>
+          <small class="muted" id="upd-checked"></small>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<div id="menu" class="popmenu" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<div id="ios-tip" class="ios-tip" hidden>
+  <img src="img/app-192.png?v=5" alt="" width="40" height="40">
+  <div><b>Callz em tela cheia</b><small>Toque em <b>Compartilhar</b> <svg class="i" viewBox="0 0 24 24" aria-label="ícone compartilhar"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> (ou no <b>⋯</b>) e depois em <b>Adicionar à Tela de Início</b>. Abra pelo ícone novo.</small></div>
+  <button type="button" class="ghost" id="ios-tip-ok">Entendi</button>
+</div>
+<div id="app-tip" class="ios-tip" hidden>
+  <img src="img/app-192.png?v=5" alt="" width="40" height="40">
+  <div><b>Para a melhor experiência, baixe o aplicativo</b><small>Voz e live funcionam melhor no app. Tem para Windows, Linux e Android.</small></div>
+  <a class="btn" id="app-tip-get" href="baixar.html" target="_blank" rel="noopener">Baixar</a>
+  <button type="button" class="ghost" id="app-tip-ok">Agora não</button>
+</div>
+<dialog id="dlg-mic" class="mic-wiz">
+  <div class="mw-head"><h3 id="mw-title">Configurar microfone</h3><button type="button" class="icon-btn" id="mw-close" title="Fechar" aria-label="Fechar"></button></div>
+  <div id="mw-body"></div>
+  <div class="mw-foot" id="mw-foot"></div>
+</dialog>
+<div id="audio-sink" hidden></div>
+</body>
+</html>

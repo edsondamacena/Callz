@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Escolha o que transmitir</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 14px/1.4 system-ui, "Segoe UI", sans-serif; background: #2b2d31; color: #dbdee1; display: flex; flex-direction: column; height: 100vh; }
+  header { padding: 14px 18px 6px; }
+  h1 { font-size: 17px; margin: 0 0 8px; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { background: #1e1f22; color: #b5bac1; border: 0; padding: 7px 14px; border-radius: 6px; cursor: pointer; font: inherit; }
+  .tabs button.on { background: #1a8cff; color: #fff; }
+  main { flex: 1; overflow-y: auto; padding: 12px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; align-content: start; }
+  .src { background: #1e1f22; border: 2px solid transparent; border-radius: 8px; padding: 8px; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+  .src:hover { border-color: #3f4147; }
+  .src.sel { border-color: #00d4ff; box-shadow: 0 0 10px rgba(0,212,255,.35); }
+  .src .img { aspect-ratio: 16/9; background: #000; border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .src .img img { max-width: 100%; max-height: 100%; }
+  .src .name { display: flex; align-items: center; gap: 6px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .src .name img { width: 16px; height: 16px; flex: none; }
+  footer { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid #1e1f22; }
+  footer label { flex: 1; display: flex; align-items: center; gap: 8px; }
+  footer button { border: 0; border-radius: 6px; padding: 8px 18px; font: inherit; cursor: pointer; }
+  #cancel { background: transparent; color: #dbdee1; }
+  #ok { background: #1a8cff; color: #fff; font-weight: 600; }
+  #ok:disabled { opacity: .5; cursor: default; }
+  #tip { margin: 10px 0 0; padding: 8px 10px; background: #1e1f22; border-left: 3px solid #1a8cff; border-radius: 4px; color: #b5bac1; font-size: 13px; }
+  #tip b { color: #dbdee1; }
+  .src.game { border-color: #f0b232; }
+  .src.game .img { background: #3a2f12; }
+  .gtxt { color: #f0b232; font-weight: 600; font-size: 13px; }
+  .gnote { margin: 6px 0 0; font-size: 12px; color: #b5bac1; white-space: normal; }
+  .empty { grid-column: 1 / -1; color: #949ba4; text-align: center; padding: 40px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Escolha o que transmitir</h1>
+  <div class="tabs">
+    <button data-k="screen" class="on">Telas</button>
+    <button data-k="window">Janelas</button>
+  </div>
+  <p id="tip" hidden>Jogando? Jogo em <b>tela cheia exclusiva</b> não aparece aqui: transmita a <b>Tela inteira</b>. Nesse modo o mouse do jogo pode sumir no menu enquanto qualquer programa grava a tela (OpenCall, Discord, OBS). Com o jogo em <b>"Tela cheia em janela"</b> ele aparece aqui e o mouse não some.</p>
+</header>
+<main id="list"></main>
+<footer>
+  <label id="audio-row" hidden><input type="checkbox" id="audio" checked> Transmitir o som do computador (sem a voz da chamada)</label>
+  <span style="flex:1" id="spacer"></span>
+  <button id="cancel">Cancelar</button>
+  <button id="ok" disabled>Transmitir</button>
+</footer>
+<script src="picker.js"></script>
+</body>
+</html>

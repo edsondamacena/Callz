@@ -1,0 +1,75 @@
+<!DOCTYPE html><html><body><script src="audio.js"></script><script>
+const SR = 48000;
+async function loadF32(u) { return new Float32Array(await (await fetch(u)).arrayBuffer()); }
+const rms = (a, s, e) => { let t = 0, n = 0; for (let i = Math.floor(s * SR); i < Math.min(a.length, e * SR); i++) { t += a[i] * a[i]; n++; } return Math.sqrt(t / Math.max(1, n)); };
+const db = (x) => +(20 * Math.log10(Math.max(x, 1e-9))).toFixed(1);
+async function run(cfg) {
+  const mix = await loadF32(cfg.input || "mix.f32");
+  const ctx = new OfflineAudioContext(1, mix.length, SR);
+  const buf = ctx.createBuffer(1, mix.length, SR); buf.copyToChannel(mix, 0);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  let last = src;
+  if (cfg.ns === "rnnoise") {
+    await ctx.audioWorklet.addModule("vendor/nsup/rnnoise-worklet.js");
+    const n = new AudioWorkletNode(ctx, RNNOISE, { processorOptions: { maxChannels: 1, wasmBinary: await loadRnnoise() } });
+    last.connect(n); last = n;
+    ctx.suspend(128 / SR).then(() => setTimeout(() => ctx.resume(), 1500));
+  }
+  if (cfg.ns === "dfn") {
+    await ctx.audioWorklet.addModule(cfg.worklet || "vendor/dfn/dfn-worklet.js");
+    const wasm = await (await fetch(cfg.wasm || "vendor/dfn/df_bg.wasm")).arrayBuffer();
+    const n = new AudioWorkletNode(ctx, DFN, { outputChannelCount: [1], processorOptions: { wasm, auto: cfg.auto !== false, attenLim: dfnLimit(cfg.level ?? 70), pfBeta: cfg.pf } });
+    let readyRes; const ready = new Promise((r) => (readyRes = r));
+    n.port.onmessage = (e) => { if (e.data?.error) { window.dfnError = e.data.error; readyRes(); } else if (e.data?.ready) { window.dfnReadyMs = performance.now() - tReady; readyRes(); } else window.dfnInfo = e.data; };
+    const tReady = performance.now();
+    ctx.suspend(128 / SR).then(async () => { await ready; ctx.resume(); });
+    last.connect(n); last = n;
+  }
+  if (cfg.gate) {
+    await ctx.audioWorklet.addModule("vendor/oc/gate-worklet.js");
+    const g = new AudioWorkletNode(ctx, GATE, { outputChannelCount: [1], processorOptions: { auto: cfg.gate === "auto", openDb: cfg.gateDb ?? -45, holdMs: 600 } });
+    g.port.onmessage = (e) => { window.gateInfo = e.data; };
+    last.connect(g); last = g;
+  }
+  last.connect(ctx.destination);
+  src.start();
+  const t0 = performance.now();
+  const out = (await ctx.startRendering()).getChannelData(0);
+  const secs = (performance.now() - t0) / 1000;
+  // SI-SDR against the clean speech (4–14 s), at the best delay up to 100 ms.
+  const clean = await loadF32("speech.f32");
+  const sisdr = (y) => {
+    const s0 = 4.2 * SR, s1 = 13.8 * SR;
+    let best = -1e9, bestLag = 0;
+    for (let lag = 0; lag <= 4800; lag += 48) {
+      let dot = 0, ee = 0;
+      for (let i = s0; i < s1; i += 4) { dot += y[i + lag] * clean[i]; ee += clean[i] * clean[i]; }
+      if (dot > best) { best = dot; bestLag = lag; }
+    }
+    for (let lag = Math.max(0, bestLag - 48); lag <= bestLag + 48; lag++) {
+      let dot = 0; for (let i = s0; i < s1; i += 4) dot += y[i + lag] * clean[i];
+      if (dot > best) { best = dot; bestLag = lag; }
+    }
+    let dot = 0, ee = 0;
+    for (let i = s0; i < s1; i++) { dot += y[i + bestLag] * clean[i]; ee += clean[i] * clean[i]; }
+    const a = dot / ee; let ts = 0, tn = 0;
+    for (let i = s0; i < s1; i++) { const t = a * clean[i], n = y[i + bestLag] - t; ts += t * t; tn += n * n; }
+    return { sdr: +(10 * Math.log10(ts / tn)).toFixed(1), atraso_ms: +(bestLag / 48).toFixed(1) };
+  };
+  const q = sisdr(out), q0 = sisdr(mix);
+  if (cfg.save) {
+    const u8 = new Uint8Array(out.buffer.slice(0)); let bin = "";
+    for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    window.saved = window.saved || {}; window.saved[cfg.save] = btoa(bin);
+  }
+  // Compensate the processing delay when comparing segments: skip 0.1 s at edges.
+  return {
+    sisdr_antes: q0.sdr, sisdr_depois: q.sdr, atraso_ms: q.atraso_ms,
+    cfg: JSON.stringify(cfg), tempo_real_x: +(20 / secs).toFixed(1),
+    tv_antes: db(rms(mix, 1, 4)), tv_fim_antes: db(rms(mix, 15, 20)), tv_fim_depois: db(rms(out, 15, 20)), tv_depois: db((rms(out, 1, 4) + rms(out, 15, 20)) / 2),
+    fala_antes: db(rms(mix, 4.2, 13.8)), fala_depois: db(rms(out, 4.2, 13.8)),
+    erro: window.dfnError || null, carregar_ms: window.dfnReadyMs ? Math.round(window.dfnReadyMs) : null, dfn: window.dfnInfo || null, gate: window.gateInfo || null,
+  };
+}
+window.runAll = async (cfgs) => { const r = []; for (const c of cfgs) { window.dfnError = window.dfnInfo = window.gateInfo = null; try { r.push(await run(c)); } catch (e) { r.push({ cfg: JSON.stringify(c), erro: String(e) }); } } return r; };
+</script></body></html>

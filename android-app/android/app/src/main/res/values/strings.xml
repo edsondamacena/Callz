@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Callz</string>
+    <string name="title_activity_main">Callz</string>
+    <string name="package_name">net.ddns.opencall</string>
+    <string name="custom_url_scheme">net.ddns.opencall</string>
+</resources>

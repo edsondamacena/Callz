@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+const p = await b.newPage();
+p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("console:", m.text().slice(0, 300)); });
+await p.goto("http://127.0.0.1:8099/offline.html");
+const cfgs = JSON.parse(process.argv[2]);
+const r = await p.evaluate((c) => window.runAll(c), cfgs);
+for (const x of r) console.log(JSON.stringify(x));
+const saved = await p.evaluate(() => window.saved || {});
+const fs = await import("fs");
+for (const [k, v] of Object.entries(saved)) fs.writeFileSync("/t/out-" + k + ".f32", Buffer.from(v, "base64"));
+await b.close();

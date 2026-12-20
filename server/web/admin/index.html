@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../img/fav-32.png" sizes="32x32">
+<title>Callz · Painel</title>
+<link rel="stylesheet" href="admin.css">
+<script src="admin.js" defer></script>
+</head>
+<body>
+
+<main id="login-view" class="center" hidden>
+  <form id="login-form" class="card login">
+    <h1><img src="../img/logo-64.png?v=5" alt="" width="26" height="26" class="brand-img"> <span class="wordmark">Callz</span></h1>
+    <p class="muted">Painel de administração</p>
+    <label>Usuário <input name="username" autocomplete="username" required autofocus></label>
+    <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="error" id="login-error"></p>
+    <button class="primary" type="submit">Entrar</button>
+  </form>
+</main>
+
+<div id="app-view" hidden>
+  <header class="topbar">
+    <h1><img src="../img/logo-64.png?v=5" alt="" width="26" height="26" class="brand-img"> <span class="wordmark">Callz</span></h1>
+    <a class="ghost-link" href="../">Abrir o app</a>
+    <div class="me">
+      <span id="me-name"></span>
+      <button id="btn-mypass" class="ghost">Minha senha</button>
+      <button id="btn-logout" class="ghost">Sair</button>
+    </div>
+  </header>
+
+  <section id="tab-users" class="page">
+    <div class="card" id="req-card" hidden>
+      <h2>Pedidos de acesso <span id="req-count" class="badge warn"></span></h2>
+      <p class="muted">Pessoas que pediram acesso pela tela de login. Elas só entram depois de aprovadas.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Usuário</th><th>Nome</th><th>Pedido em</th><th></th></tr></thead>
+          <tbody id="req-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Usuários <span id="user-count" class="muted"></span></h2>
+        <button class="primary" id="btn-new-user" type="button">+ Novo usuário</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Usuário</th><th>Nome</th><th>E-mail</th><th>Papel</th><th>Status</th><th>Último login</th><th></th></tr></thead>
+          <tbody id="user-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-text" class="muted"></p>
+    <input id="dlg-input" hidden>
+    <input id="dlg-input2" hidden>
+    <p class="error" id="dlg-error"></p>
+    <div class="actions">
+      <button value="cancel" class="ghost" id="dlg-cancel">Cancelar</button>
+      <button value="ok" class="primary" id="dlg-ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="user-dlg" class="wide">
+  <form id="user-form" novalidate>
+    <h3 id="u-title"></h3>
+    <p class="muted small" id="u-note" hidden></p>
+    <div class="grid2">
+      <label>Usuário (para entrar) <input name="username" id="u-username" required maxlength="32" autocomplete="off" spellcheck="false"></label>
+      <label>Nome exibido <input name="display_name" id="u-display" maxlength="32" placeholder="(igual ao usuário)" autocomplete="off"></label>
+    </div>
+    <label>E-mail <input name="email" id="u-email" type="email" maxlength="254" placeholder="(opcional)" autocomplete="off"></label>
+    <fieldset class="box">
+      <legend id="u-pass-legend">Senha</legend>
+      <span class="inline">
+        <input name="password" id="u-password" maxlength="72" autocomplete="new-password" spellcheck="false">
+        <button type="button" id="u-gen" class="ghost" title="Gerar senha forte">Gerar</button>
+      </span>
+      <label class="check"><input type="checkbox" name="temporary" id="u-temp" checked> Provisória: a pessoa escolhe a própria senha no primeiro acesso</label>
+    </fieldset>
+    <fieldset class="box">
+      <legend>Acesso</legend>
+      <label class="check"><input type="checkbox" name="is_admin" id="u-admin"> Administrador <span class="muted">(modera as salas e usa este painel)</span></label>
+      <label class="check" id="u-active-row"><input type="checkbox" name="active" id="u-active"> Conta ativa <span class="muted">(desmarcado: não consegue entrar)</span></label>
+    </fieldset>
+    <p class="muted small" id="u-meta"></p>
+    <p class="error" id="u-error"></p>
+    <div class="actions split">
+      <button type="button" class="danger" id="u-delete">Apagar usuário</button>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" id="u-cancel">Cancelar</button>
+      <button type="submit" class="primary" id="u-save">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" hidden></div>
+</body>
+</html>
