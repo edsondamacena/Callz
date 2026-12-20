@@ -61,7 +61,7 @@ podman run --rm -v "$PWD":/project:Z -v opencall-ebcache:/root/.cache -w /projec
   docker.io/electronuserland/builder:wine bash -c \
   'npm install && npx electron-builder --linux rpm AppImage --x64 --publish never && npx electron-builder --win nsis --x64 --publish never'
 podman unshare chown -R 0:0 dist
-# saída: desktop/dist/ (OpenCall-Setup-<v>.exe, .blockmap, .AppImage, .rpm, latest*.yml)
+# saída: desktop/dist/ (Callz-Setup-<v>.exe, .blockmap, .AppImage, .rpm, latest*.yml)
 ```
 
 Para testar contra o servidor local: `OPENCALL_URL=http://127.0.0.1:8088/ ./opencall`.

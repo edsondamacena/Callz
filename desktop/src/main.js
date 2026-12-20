@@ -1,5 +1,5 @@
 "use strict";
-// OpenCall desktop: a thin Chromium shell around https://opencall.ddns.net.
+// Callz (ex-OpenCall) desktop: a thin Chromium shell around https://opencall.ddns.net.
 // The UI always comes from the server, so app updates there need no reinstall.
 // What the shell adds: its own screen picker (no "Stop sharing" bar), system
 // sound capture on Windows, tray icon, mute shortcut, and keeps running in the
@@ -19,6 +19,10 @@ const ORIGIN = new URL(APP_URL).origin;
 const IS_WIN = process.platform === "win32";
 const IS_LINUX = process.platform === "linux";
 const WAYLAND = IS_LINUX && (process.env.XDG_SESSION_TYPE === "wayland" || !!process.env.WAYLAND_DISPLAY);
+
+// Callz (ex-OpenCall): the data folder keeps the old name, so login, shortcuts and settings
+// survive the rename (%APPDATA%\OpenCall, ~/.config/OpenCall).
+app.setPath("userData", path.join(app.getPath("appData"), "OpenCall"));
 
 if (IS_LINUX) {
   // Screen capture on Wayland goes through the desktop portal (PipeWire).
@@ -74,6 +78,20 @@ function setAutostart(on) {
     }
   } catch (e) { console.warn("autostart:", e); }
   return getAutostart();
+}
+
+// 1.1.22: the exe is now Callz.exe. "Start with Windows" saved by OpenCall.exe points to the
+// old file: move it to the new one once.
+function migrateAutostart() {
+  if (!IS_WIN) return;
+  try {
+    const old = path.join(path.dirname(process.execPath), "OpenCall.exe");
+    if (old.toLowerCase() === process.execPath.toLowerCase()) return;
+    if (app.getLoginItemSettings({ path: old, args: [HIDDEN_ARG] }).openAtLogin) {
+      app.setLoginItemSettings({ openAtLogin: false, path: old, args: [HIDDEN_ARG] });
+      app.setLoginItemSettings({ openAtLogin: true, args: [HIDDEN_ARG] });
+    }
+  } catch (e) { console.warn("autostart migrate:", e); }
 }
 
 let win = null;
@@ -324,7 +342,7 @@ function winKeyApi() {
 }
 
 // What push to talk saw, for when it does not work on someone's computer:
-// %APPDATA%/OpenCall/ptt-log.txt (tray > "Registro do push-to-talk"). Only
+// %APPDATA%/OpenCall/ptt-log.txt (folder name kept from OpenCall) (tray > "Registro do push-to-talk"). Only
 // the talk key, never other keys.
 const PTT_LOG = () => path.join(app.getPath("userData"), "ptt-log.txt");
 function pttLog(msg) {
@@ -442,7 +460,7 @@ function winSelfElevated(api) {
   if (winKeys.selfElev === undefined) winKeys.selfElev = !!winElevated(api, api.self());
   return winKeys.selfElev;
 }
-const WIN_ADMIN_SKIP = new Set(["taskmgr.exe", "mmc.exe", "regedit.exe", "consent.exe", "cmd.exe", "powershell.exe", "pwsh.exe", "windowsterminal.exe", "opencall.exe"]);
+const WIN_ADMIN_SKIP = new Set(["taskmgr.exe", "mmc.exe", "regedit.exe", "consent.exe", "cmd.exe", "powershell.exe", "pwsh.exe", "windowsterminal.exe", "opencall.exe", "callz.exe"]);
 function winWatchElevated(api) {
   if (winSelfElevated(api)) return;
   const hwnd = api.fg();
@@ -797,6 +815,7 @@ function pickSource(sources, audioRequested) {
 }
 
 app.whenReady().then(() => {
+  migrateAutostart();
   linuxAudio?.unloadStale(); // left over if the app crashed mid-live
   setupPermissions();
   setupIpc();

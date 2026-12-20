@@ -1,6 +1,6 @@
 {
   "appId": "net.ddns.opencall",
-  "appName": "OpenCall",
+  "appName": "Callz",
   "webDir": "www",
   "server": {
     "url": "https://opencall.ddns.net",

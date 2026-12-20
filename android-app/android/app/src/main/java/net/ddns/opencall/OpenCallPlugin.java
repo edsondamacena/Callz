@@ -126,7 +126,7 @@ public class OpenCallPlugin extends Plugin {
             Intent allow = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.getPackageName()))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(allow);
-            call.reject("Permita que o OpenCall instale apps e toque em Atualizar de novo.");
+            call.reject("Permita que o Callz instale apps e toque em Atualizar de novo.");
             return;
         }
         new Thread(() -> {
@@ -134,7 +134,7 @@ public class OpenCallPlugin extends Plugin {
             try {
                 File dir = new File(ctx.getCacheDir(), "update");
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("sem espaço");
-                File apk = new File(dir, "OpenCall.apk");
+                File apk = new File(dir, "Callz.apk");
                 c = (HttpURLConnection) new URL(url).openConnection();
                 c.setConnectTimeout(15000);
                 c.setReadTimeout(30000);

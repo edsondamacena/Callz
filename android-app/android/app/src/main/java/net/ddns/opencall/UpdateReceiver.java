@@ -51,7 +51,7 @@ public class UpdateReceiver extends BroadcastReceiver {
         PendingIntent pi = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_call)
-                .setContentTitle("OpenCall atualizado")
+                .setContentTitle("Callz atualizado")
                 .setContentText("Toque para abrir.")
                 .setContentIntent(pi)
                 .setAutoCancel(true)

@@ -50,7 +50,7 @@ public class CallService extends Service {
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_call)
-                .setContentTitle("OpenCall")
+                .setContentTitle("Callz")
                 .setContentText(room != null && !room.isEmpty() ? "Na sala " + room : "Em chamada")
                 .setContentIntent(pi)
                 .setOngoing(true)

@@ -3093,7 +3093,7 @@ async function installApk() {
   upd.android.state = "downloading";
   renderUpdates();
   try {
-    await P.installUpdate({ url: location.origin + "/downloads/" + (upd.apps.android.file || "OpenCall.apk") });
+    await P.installUpdate({ url: location.origin + "/downloads/" + (upd.apps.android.file || "Callz.apk") });
     upd.android.state = "installing";
   } catch (e) {
     upd.android.state = "";
